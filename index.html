@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS2 战队战术板 · 多地图 · 多预设</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --bg-2: #0b1424;
+      --panel: #101a2c;
+      --panel-2: #16233a;
+      --panel-3: #1d2d48;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #e8eef6;
+      --muted: #8b97a8;
+      --t-color: #f59e0b;
+      --ct-color: #38bdf8;
+      --smoke: #cbd5e1;
+      --molly: #f97316;
+      --flash: #fde047;
+      --he: #ef4444;
+      --accent: #10b981;
+      --accent-2: #34d399;
+      --radius: 12px;
+      --shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(1100px 620px at 10% -12%, rgba(37, 99, 235, 0.20), transparent 60%),
+        radial-gradient(920px 620px at 102% -6%, rgba(56, 189, 248, 0.16), transparent 55%),
+        radial-gradient(820px 720px at 50% 122%, rgba(59, 130, 246, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg-2));
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2c3546; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b465c; background-clip: content-box; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(20, 26, 36, 0.94), rgba(15, 20, 30, 0.86));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f59e0b, #f97316 45%, #38bdf8);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      color: #0b0e14;
+    }
+    .brand-text h1 { font-size: 16.5px; font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; }
+    .brand-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .view-toggle {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+    }
+    .view-toggle button { padding: 6px 12px; border: 1px solid transparent; background: transparent; font-weight: 600; border-radius: 7px; }
+    button, .file-btn, select {
+      background: linear-gradient(180deg, #232c3b, #1a2130);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    button:hover, .file-btn:hover { background: linear-gradient(180deg, #2c374a, #232c3b); border-color: var(--border-strong); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button.active-t { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.6); color: #fcd34d; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.15), 0 6px 16px rgba(245, 158, 11, 0.18); }
+    button.active-ct { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.6); color: #7dd3fc; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15), 0 6px 16px rgba(56, 189, 248, 0.18); }
+    button.active-toggle { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.15), 0 6px 16px rgba(16, 185, 129, 0.16); }
+    button.danger { border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    button.danger:hover { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.6); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr) 392px;
+      gap: 14px;
+      padding: 14px;
+      width: 100%;
+    }
+    @media (max-width: 1320px) {
+      main { grid-template-columns: 210px minmax(0, 1fr) 350px; }
+    }
+    @media (max-width: 1040px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ===== 左侧栏（地图 / 预设） ===== */
+    .panel-left {
+      background: linear-gradient(180deg, rgba(20, 26, 36, 0.85), rgba(15, 20, 30, 0.85));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: calc(100vh - 92px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .panel-section { display: flex; flex-direction: column; gap: 8px; }
+    .panel-title {
+      font-size: 13.5px; font-weight: 700; color: #dbe4ef;
+      letter-spacing: 0.2px; display: flex; align-items: center; gap: 6px;
+    }
+    .map-list { display: flex; flex-direction: column; gap: 5px; }
+    .map-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .map-item:hover { border-color: var(--border-strong); transform: translateX(2px); }
+    .map-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15);
+    }
+    .map-item .m-idx {
+      width: 20px; height: 20px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08); color: #9fb0c6;
+    }
+    .map-item.active .m-idx { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
+    .map-item .m-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .map-item .m-badge { font-size: 11px; color: var(--muted); }
+    .upload-btn { justify-content: center; width: 100%; margin-top: 2px; }
+
+    .map-wrapper {
+      position: relative;
+      background: linear-gradient(180deg, rgba(20, 26, 36, 0.72), rgba(11, 14, 20, 0.72));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .toolbar-inline {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+    .toolbar-inline b { color: #cbd5e1; font-weight: 600; }
+    .map-stage {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #05070a;
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.65), 0 12px 44px rgba(0, 0, 0, 0.5);
+    }
+    .map-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .map-stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .map-placeholder {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 24px;
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 12px, transparent 12px 24px);
+    }
+    .map-placeholder b { color: #cbd5e1; font-size: 16px; }
+    .map-placeholder .ph-ico { font-size: 34px; opacity: 0.5; }
+    .map-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 14, 20, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .map-legend {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(11, 14, 20, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .map-legend .lg-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .map-legend .lg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+    .sidebar {
+      background: linear-gradient(180deg, rgba(20, 26, 36, 0.85), rgba(15, 20, 30, 0.85));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 92px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
+    .sidebar-sub { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+    /* ===== 通用面板 ===== */
+    .global-style {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* ===== 全局线型 ===== */
+    .global-style { display: flex; flex-direction: column; gap: 3px; }
+    .gs-head { font-size: 13px; font-weight: 600; color: #dbe4ef; margin-bottom: 4px; }
+
+    /* ===== 预设 ===== */
+    .moment-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .moment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-3);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 6px 5px 13px;
+      font-size: 13px;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .moment-chip:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .moment-chip.active { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.6); color: #6ee7b7; box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.15), 0 6px 16px rgba(16, 185, 129, 0.15); }
+    .moment-chip.editing { padding: 3px 4px; }
+    .moment-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .moment-del {
+      background: transparent; border: none; color: #94a3b8; padding: 1px 6px;
+      border-radius: 999px; font-size: 11px; line-height: 1;
+    }
+    .moment-del:hover { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .moment-rename {
+      background: var(--bg); border: 1px solid var(--accent); border-radius: 999px;
+      color: var(--text); font-size: 12px; padding: 3px 10px; outline: none; width: 140px; font-family: inherit;
+    }
+    .moment-add { align-self: flex-start; padding: 6px 11px; font-size: 12.5px; }
+
+    /* ===== 阵营分组 ===== */
+    .side-group-head {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13.5px; font-weight: 700; margin: 12px 0 7px;
+      color: #dbe4ef; padding-left: 2px;
+    }
+    .side-group-head:first-child { margin-top: 2px; }
+    .side-group-head .dot { width: 10px; height: 10px; }
+    .side-group-head .cnt { font-weight: 500; color: var(--muted); font-size: 12px; }
+
+    .player-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(32, 42, 58, 0.55), rgba(26, 33, 48, 0.7));
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px 11px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      margin-bottom: 8px;
+    }
+    .player-card::before {
+      content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+      border-radius: 3px; background: var(--accent); opacity: 0; transition: opacity 0.18s;
+    }
+    .player-card:hover { border-color: var(--border-strong); transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); }
+    .player-card.focused { border-color: rgba(255, 255, 255, 0.55); background: #222c3c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 26px rgba(0, 0, 0, 0.35); }
+    .player-card.focused::before { opacity: 1; }
+    .player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .player-head-left { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+    .badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0b0e14;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.16s;
+    }
+    .field-input:hover, .field-textarea:hover { border-color: var(--border-strong); }
+    .field-input:focus, .field-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); background: rgba(0, 0, 0, 0.4); }
+    .field-textarea { resize: vertical; min-height: 52px; line-height: 1.5; margin-top: 8px; }
+    .field-title {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      margin: 2px 0 4px;
+    }
+    .field-title:not(:first-child) { margin-top: 9px; }
+    .field-input::placeholder, .field-textarea::placeholder { color: #5f6b7d; }
+    /* 空值（等待输入）状态：整体呈灰调，弱化到「请填写」的观感 */
+    .field-input:placeholder-shown, .field-textarea:placeholder-shown {
+      background: rgba(148, 163, 184, 0.05);
+      border-color: rgba(148, 163, 184, 0.2);
+      color: #93a1b5;
+    }
+    .field-input:placeholder-shown:hover, .field-textarea:placeholder-shown:hover { border-color: rgba(148, 163, 184, 0.34); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.04);
+    }
+    .empty-state .empty-ico { font-size: 30px; margin-bottom: 8px; opacity: 0.85; }
+    .empty-state .empty-title { font-size: 14px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
+    .empty-state .empty-desc { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .moment-empty { font-size: 12.5px; color: var(--muted); padding: 4px 6px; }
+
+    /* ===== 走位节点行 ===== */
+    .section-label {
+      font-size: 12px; color: var(--muted); margin: 10px 0 6px;
+      display: flex; align-items: center; gap: 5px; letter-spacing: 0.2px;
+    }
+    .node-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .node-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 12px; padding: 4px 8px; border-radius: 7px;
+      background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .node-chip.node-start { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
+    .node-chip.node-end { border-color: rgba(16, 185, 129, 0.55); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+    .node-x {
+      background: transparent; border: none; color: #94a3b8; padding: 0 2px;
+      font-size: 12px; line-height: 1; cursor: pointer; border-radius: 4px;
+    }
+    .node-x:hover { color: #fca5a5; background: rgba(239, 68, 68, 0.2); }
+    .node-add { padding: 4px 10px; font-size: 12px; }
+
+    /* ===== 样式滑块 ===== */
+    .style-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+    .style-label { font-size: 12.5px; color: var(--muted); width: 62px; flex-shrink: 0; }
+    .style-val {
+      font-size: 12px; color: #dbe4ef; width: 36px; text-align: right; flex-shrink: 0;
+      font-variant-numeric: tabular-nums; background: rgba(0, 0, 0, 0.3); border-radius: 6px; padding: 1px 4px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; flex: 1; min-width: 40px;
+      height: 6px; border-radius: 999px; outline: none; cursor: pointer;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent-2) var(--fill, 50%), #2b3549 var(--fill, 50%), #2b3549 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%;
+      background: #fff; cursor: pointer; border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); transition: box-shadow 0.16s, transform 0.16s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 5px rgba(16, 185, 129, 0.15); }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px; height: 15px; border-radius: 50%;
+      background: #fff; cursor: pointer; border: 3px solid var(--accent);
+    }
+
+    /* ===== 道具项 ===== */
+    .util-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .util-item-wrap { background: rgba(0, 0, 0, 0.26); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+    .util-item { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+    .util-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .util-item input[type="text"] {
+      flex: 1; background: transparent; border: none; color: var(--text);
+      font-size: 13px; outline: none; min-width: 0;
+    }
+    .util-style { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .mini-label { font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
+    .util-style select { padding: 3px 7px; font-size: 12px; border-radius: 6px; }
+    .util-add-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .util-add-bar button { padding: 6px 10px; font-size: 12.5px; border-radius: 7px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .legend span {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(0, 0, 0, 0.22); padding: 3px 9px;
+      border-radius: 999px; border: 1px solid var(--border);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* ===== SVG 样式 ===== */
+    .svg-path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 7; pointer-events: none; }
+    .svg-util { fill: none; stroke-linecap: round; stroke-dasharray: 5 4; pointer-events: none; }
+    .path-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: crosshair; }
+    /* 流动虚线（默认开启）：仅动画 stroke-dashoffset，位移取各自虚线周期整数倍，无缝循环 */
+    #overlay.flow .svg-path { animation: dashFlow 0.9s linear infinite; }
+    #overlay.flow .svg-util { animation: dashFlowUtil 0.7s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -16; } }
+    @keyframes dashFlowUtil { to { stroke-dashoffset: -9; } }
+    .draggable { cursor: grab; }
+    .draggable:active { cursor: grabbing; }
+    .locked .draggable { cursor: not-allowed; }
+    /* 浏览模式：不可拖动，光标恢复默认 */
+    #overlay.viewing .draggable { cursor: default; }
+    .dimmed { opacity: 0.14 !important; }
+    .grid-line { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; pointer-events: none; }
+    .grid-text { fill: rgba(255, 255, 255, 0.32); font-size: 13px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    #layer-hint { pointer-events: none; }
+
+    @keyframes fadeMap { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2.5" />
+        <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>CS2 战队战术板 <span class="pill">T / CT 同屏</span></h1>
+      <p class="brand-sub">作者预设默认展示 · 可自建走位与道具 · 仅保存在本机浏览器</p>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="view-toggle">
+      <button id="view-all" class="active-toggle" onclick="setViewSide('ALL')">T+CT</button>
+      <button id="view-t" onclick="setViewSide('T')">仅T</button>
+      <button id="view-ct" onclick="setViewSide('CT')">仅CT</button>
+    </span>
+    <button id="btn-edit" onclick="toggleEdit()">编辑模式</button>
+    <button id="btn-grid" onclick="toggleGrid()">参考网格</button>
+    <button id="btn-flow" onclick="toggleFlow()">流动虚线</button>
+    <button onclick="playAnimation()">▶ 播放演练</button>
+    <button onclick="resetFocus()">清除聚焦</button>
+    <button onclick="saveToLocal()">💾 保存</button>
+    <button onclick="exportJSON()">导出预设</button>
+    <label class="file-btn">
+      导入预设
+      <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </label>
+    <button class="danger" onclick="resetDefaults()">恢复默认</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel-left">
+    <div class="panel-section">
+      <div class="panel-title">🗺 地图</div>
+      <div class="map-list" id="map-list"></div>
+      <label class="file-btn upload-btn">
+        📁 上传该地图底图
+        <input type="file" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+      </label>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-title">⏱ 预设</div>
+      <div class="moment-tabs" id="moment-tabs"></div>
+      <button class="moment-add" onclick="addMoment()">＋ 新增预设</button>
+    </div>
+  </aside>
+
+  <div class="map-wrapper">
+    <div class="toolbar-inline">
+      <span id="status-text">拖动队员/节点调整站位；<b>点击虚线</b>可加中间节点，<b>右键节点</b>删除。</span>
+      <span id="coord-readout">坐标: --, --</span>
+    </div>
+    <div class="map-stage" id="map-stage">
+      <img id="map-img" src="mirage.png" alt="" />
+      <div class="map-placeholder" id="map-placeholder">
+        <div class="ph-ico">🗺</div>
+        <b id="placeholder-name">该地图</b>
+        <div>尚未上传底图，请点击左侧「上传该地图底图」选择俯视图</div>
+      </div>
+      <svg id="overlay" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrow-ct" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+        <!-- 图层顺序（从下到上）：网格 → 走位路径 → 道具 → 人物(置顶) → 动画 → 提示 -->
+        <g id="layer-grid" style="display:none;"></g>
+        <g id="layer-paths"></g>
+        <g id="layer-utils"></g>
+        <g id="layer-players"></g>
+        <g id="layer-anim"></g>
+        <g id="layer-hint" style="display:none;">
+          <circle id="hint-ring" cx="0" cy="0" r="9" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5" />
+          <text id="hint-plus" x="0" y="1" text-anchor="middle" dominant-baseline="central" fill="#10b981" font-size="14" font-weight="700">+</text>
+        </g>
+      </svg>
+      <div class="map-hint" id="map-hint">拖动队员/节点调整站位；点击虚线可加节点</div>
+      <div class="map-legend" id="map-legend"></div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>战术编辑器 · T / CT 同屏</h2>
+      <span class="sidebar-sub" id="sidebar-sub">点击卡片聚焦队员</span>
+    </div>
+
+    <div class="global-style">
+      <div class="gs-head">🎚 全局线型（所有队员 / 道具通用）</div>
+      <div class="style-row">
+        <span class="style-label">走位粗细</span>
+        <input type="range" id="gs-pathWidth" min="1" max="10" step="0.5" oninput="setGlobalStyle('pathWidth', this.value)" />
+        <span class="style-val" id="gsv-pathWidth"></span>
+      </div>
+      <div class="style-row">
+        <span class="style-label">走位透明</span>
+        <input type="range" id="gs-pathOpacity" min="0.1" max="1" step="0.05" oninput="setGlobalStyle('pathOpacity', this.value)" />
+        <span class="style-val" id="gsv-pathOpacity"></span>
+      </div>
+      <div class="style-row">
+        <span class="style-label">道具粗细</span>
+        <input type="range" id="gs-utilWidth" min="1" max="8" step="0.5" oninput="setGlobalStyle('utilWidth', this.value)" />
+        <span class="style-val" id="gsv-utilWidth"></span>
+      </div>
+      <div class="style-row">
+        <span class="style-label">道具透明</span>
+        <input type="range" id="gs-utilOpacity" min="0.1" max="1" step="0.05" oninput="setGlobalStyle('utilOpacity', this.value)" />
+        <span class="style-val" id="gsv-utilOpacity"></span>
+      </div>
+    </div>
+
+    <div id="player-list"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:#cbd5e1"></i>烟雾弹</span>
+      <span><i class="dot" style="background:#f97316"></i>燃烧弹</span>
+      <span><i class="dot" style="background:#fde047"></i>闪光弹</span>
+      <span><i class="dot" style="background:#ef4444"></i>高爆雷</span>
+    </div>
+  </aside>
+</main>
+
+<script>
+  const STORAGE_KEY = "mirage_tactics_editor_v3";
+  const LEGACY_V2_KEY = "mirage_tactics_editor_v2";
+  const LEGACY_V1_KEY = "mirage_tactics_editor_v1";
+  const KIND_PRESET = "cs2_overlay_preset";   // 单预设导出文件的标识
+  const DATA_DIR = "data";                    // 作者提交的默认战术目录：data/<地图>.json
+  const SIDES = ["T", "CT"];
+
+  // 可选地图（mirage 自带底图，其余为占位，可自行上传）
+  const MAPS = [
+    { id: "mirage", name: "荒漠迷城 Mirage", img: "mirage.png" },
+    { id: "inferno", name: "炼狱小镇 Inferno" },
+    { id: "dust2", name: "炙热沙城 II Dust2" },
+    { id: "ancient", name: "远古遗迹 Ancient" },
+    { id: "anubis", name: "阿努比斯 Anubis" },
+    { id: "nuke", name: "核子危机 Nuke" },
+    { id: "overpass", name: "死亡游乐园 Overpass" },
+    { id: "vertigo", name: "殒命大厦 Vertigo" },
+    { id: "train", name: "列车停放站 Train" },
+    { id: "cache", name: "死城之谜 Cache" }
+  ];
+
+  // 全局线型默认值（不再按队员/道具单独设置）
+  const GLOBAL_STYLE = { pathWidth: 3.5, pathOpacity: 0.9, utilWidth: 2.5, utilOpacity: 0.9 };
+
+  // 选手身份（跨预设共享）——T 与 CT 同时存在于场上
+  const DEFAULT_PLAYERS = {
+    T: [
+      { id: "T1", role: "", desc: "" },
+      { id: "T2", role: "", desc: "" },
+      { id: "T3", role: "", desc: "" },
+      { id: "T4", role: "", desc: "" },
+      { id: "T5", role: "", desc: "" }
+    ],
+    CT: [
+      { id: "CT1", role: "", desc: "" },
+      { id: "CT2", role: "", desc: "" },
+      { id: "CT3", role: "", desc: "" },
+      { id: "CT4", role: "", desc: "" },
+      { id: "CT5", role: "", desc: "" }
+    ]
+  };
+
+  const UTIL_META = {
+    smoke: { label: "烟", color: "#cbd5e1", defaultName: "烟雾弹" },
+    molly: { label: "火", color: "#f97316", defaultName: "燃烧弹" },
+    flash: { label: "闪", color: "#fde047", defaultName: "闪光弹" },
+    he: { label: "雷", color: "#ef4444", defaultName: "高爆雷" }
+  };
+
+  // 各地图出生点中心（家里绿色区域，已按底图 contain 换算到 viewBox 0-1000 坐标）
+  // 新增预设时全员在各自地图的出生点、起终点重合、无道具
+  const MAP_SPAWN = {
+    mirage:   { T: [850, 374], CT: [325, 726] },
+    inferno:  { T: [134, 726], CT: [862, 364] },
+    dust2:    { T: [395, 922], CT: [603, 207] },
+    ancient:  { T: [474, 914], CT: [516, 105] },
+    anubis:   { T: [470, 939], CT: [424, 226] },
+    nuke:     { T: [222, 579], CT: [795, 494] },
+    overpass: { T: [647, 938], CT: [438, 219] },
+    vertigo:  { T: [416, 773], CT: [552, 215] },
+    train:    { T: [807, 441], CT: [788, 200] },
+    cache:    { T: [897, 705], CT: [121, 437] }
+  };
+
+  // 5 名队员在出生点附近的小范围站位（相对中心点的偏移）
+  const SPAWN_OFFSETS = [[-16, -18], [16, -18], [-16, 14], [16, 14], [0, 40]];
+
+  // 生成某张地图某一阵营的出生站位
+  function spawnPositions(mapId, side, count) {
+    const centers = MAP_SPAWN[mapId] || MAP_SPAWN.mirage;
+    const c = centers[side] || MAP_SPAWN.mirage[side];
+    return SPAWN_OFFSETS.slice(0, count).map(o => [
+      clampNum(c[0] + o[0], 0, 1000),
+      clampNum(c[1] + o[1], 0, 1000)
+    ]);
+  }
+
+  let currentMapId = "mirage";
+  let mapState = {};   // 每张地图各自独立的战术数据（players + moments + style）
+  // 每张地图的底图（同目录文件名，或用户上传后的 dataURL 缓存）
+  const mapImages = {
+    mirage: "mirage.png",
+    inferno: "inferno.png",
+    dust2: "dust2.png",
+    ancient: "Ancient.png",
+    anubis: "anubis.png",
+    nuke: "nuke.png",
+    overpass: "overpass.png",
+    vertigo: "vertigo.png",
+    train: "train.png",
+    cache: "cache.png"
+  };
+
+  let remoteDefaults = {};              // 作者提交在 data/<地图>.json 里的默认战术（只读）
+  let tactics = buildDefaultTactics(currentMapId);
+  mapState[currentMapId] = tactics;   // 当前地图的数据入册
+  let focusedId = null;
+  let viewSide = "ALL";   // ALL = 双方同屏；T / CT = 只看某一方
+  let showGrid = true;
+  let flowLines = true;   // 虚线流动（默认开启）
+  let editMode = false;   // 编辑模式（默认关闭 = 浏览模式）
+  let dragState = null;
+  let animRaf = null;
+  let mapRaf = null;
+  let editingMoment = null;
+
+  const svg = document.getElementById("overlay");
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function uid(prefix) { return prefix + Math.random().toString(36).slice(2, 8); }
+  function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function sideColor(side) { return side === "T" ? "#f59e0b" : "#38bdf8"; }
+  function playerById(id) { return tactics.players.find(p => p.id === id); }
+
+  /* ============================ 数据构建 / 迁移 ============================ */
+
+  function allDefaultPlayers() {
+    const out = [];
+    SIDES.forEach(side => DEFAULT_PLAYERS[side].forEach(p => out.push({ id: p.id, side, role: p.role, desc: p.desc })));
+    return out;
+  }
+
+  function buildDefaultTactics(mapId) {
+    const players = allDefaultPlayers();
+    // 默认完全空白：没有任何预设，地图上也不显示任何图标
+    return {
+      players,
+      moments: [],
+      activeMomentId: null,
+      style: { ...GLOBAL_STYLE }
+    };
+  }
+
+  // 生成「全员在家」的快照：起点与终点重合于指定地图的出生点，且无任何道具
+  function buildHomeData(players, mapId) {
+    const list0 = players || tactics.players;
+    const mid = mapId || currentMapId;
+    const data = {};
+    SIDES.forEach(side => {
+      const list = list0.filter(p => p.side === side);
+      const spots = spawnPositions(mid, side, list.length);
+      list.forEach((p, i) => {
+        const home = (spots[i] || spots[spots.length - 1] || [500, 500]).slice();
+        data[p.id] = { nodes: [home.slice(), home.slice()], utils: [] };
+      });
+    });
+    return data;
+  }
+
+  // v1（start/mid/end）→ v2 结构（T/CT 分离 + moments）
+  function v1ToV2(old) {
+    const t = {};
+    SIDES.forEach(side => {
+      const src = old[side] || {};
+      const data = {};
+      (src.players || []).forEach(p => {
+        const nodes = [clone(p.start || [500, 500])];
+        if (p.mid) nodes.push(clone(p.mid));
+        nodes.push(clone(p.end || [500, 500]));
+        data[p.id] = {
+          nodes,
+          utils: (p.utils || []).map(u => ({ type: u.type, name: u.name, anchor: nodes.length - 1, to: clone(u.to) }))
+        };
+      });
+      const players = (src.players || []).map(p => ({ id: p.id, role: p.role, desc: p.desc }));
+      const moment = { id: uid("m"), name: "开局默认", data };
+      t[side] = { players: players.length ? players : clone(DEFAULT_PLAYERS[side]), moments: [moment], activeMomentId: moment.id };
+    });
+    return t;
+  }
+
+  // v2（T/CT 分离）→ v3（统一模型：players + 共享 moments + 全局 style）
+  function v2ToV3(obj) {
+    const players = [];
+    SIDES.forEach(side => {
+      const src = obj[side] || {};
+      (src.players || []).forEach(p => players.push({ id: p.id, side, role: p.role || "", desc: p.desc || "" }));
+    });
+    if (!players.length) return buildDefaultTactics();
+
+    const tM = (obj.T && obj.T.moments) || [];
+    const cM = (obj.CT && obj.CT.moments) || [];
+    const n = Math.max(tM.length, cM.length, 1);
+    const moments = [];
+    for (let i = 0; i < n; i++) {
+      const mt = tM[i], mc = cM[i];
+      const data = {};
+      if (mt) Object.assign(data, clone(mt.data || {}));
+      if (mc) Object.assign(data, clone(mc.data || {}));
+      // 线型改全局，丢弃旧的逐项 lineStyle
+      Object.values(data).forEach(d => {
+        delete d.lineStyle;
+        (d.utils || []).forEach(u => delete u.lineStyle);
+      });
+      moments.push({ id: uid("m"), name: (mt && mt.name) || (mc && mc.name) || ("预设" + (i + 1)), data });
+    }
+    return { players, moments, activeMomentId: moments[0].id, style: { ...GLOBAL_STYLE } };
+  }
+
+  function normalizeV3(obj) {
+    const players = obj.players.map(p => ({
+      id: p.id,
+      side: p.side === "CT" ? "CT" : "T",
+      role: p.role || "",
+      desc: p.desc || ""
+    }));
+    const style = Object.assign({ ...GLOBAL_STYLE }, obj.style || {});
+    let moments = Array.isArray(obj.moments) ? obj.moments : [];
+    moments = moments.map(m => {
+      const data = m.data || {};
+      players.forEach(p => {
+        const d = data[p.id];
+        if (!d || !Array.isArray(d.nodes) || d.nodes.length < 2) {
+          const list = players.filter(x => x.side === p.side);
+          const spots = spawnPositions(currentMapId, p.side, list.length);
+          const home = (spots[list.indexOf(p)] || spots[spots.length - 1] || [500, 500]).slice();
+          data[p.id] = { nodes: [home.slice(), home.slice()], utils: [] };
+        } else {
+          d.utils = (d.utils || []).map(u => ({
+            type: UTIL_META[u.type] ? u.type : "smoke",
+            name: u.name || (UTIL_META[u.type] || UTIL_META.smoke).defaultName,
+            anchor: clampNum(parseInt(u.anchor, 10) || 0, 0, d.nodes.length - 1),
+            to: clone(u.to || d.nodes[d.nodes.length - 1])
+          }));
+        }
+      });
+      return { id: m.id || uid("m"), name: m.name || "预设", data };
+    });
+    return {
+      players,
+      moments,
+      activeMomentId: moments.length
+        ? (moments.some(m => m.id === obj.activeMomentId) ? obj.activeMomentId : moments[0].id)
+        : null,
+      style
+    };
+  }
+
+  function normalizeTactics(obj) {
+    if (!obj || typeof obj !== "object") return buildDefaultTactics();
+    if (Array.isArray(obj.players) && obj.players.length) return normalizeV3(obj);           // v3
+    if (obj.T && obj.CT && Array.isArray(obj.T.moments)) return normalizeV3(v2ToV3(obj));     // v2
+    if (obj.T && obj.T.players && obj.T.players[0] && obj.T.players[0].start !== undefined)   // v1
+      return normalizeV3(v2ToV3(v1ToV2(obj)));
+    return buildDefaultTactics();
+  }
+
+  /* ===== 载入：作者默认（data/*.json）+ 本机存档（localStorage） ===== */
+
+  // 读取本机存档（用户自己的编辑），返回 { currentMapId, maps } 或 null
+  function readLocalState() {
+    for (const key of [STORAGE_KEY, LEGACY_V2_KEY, LEGACY_V1_KEY]) {
+      let raw = null;
+      try { raw = localStorage.getItem(key); } catch (e) { continue; }
+      if (!raw) continue;
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) { continue; }
+      const prev = currentMapId;
+      try {
+        if (parsed && parsed.maps && typeof parsed.maps === "object") {
+          const maps = {};
+          Object.keys(parsed.maps).forEach(id => {
+            currentMapId = id;   // 让迁移/补齐的出生点按该地图计算
+            maps[id] = normalizeTactics(parsed.maps[id]);
+          });
+          return {
+            currentMapId: MAPS.some(m => m.id === parsed.currentMapId) ? parsed.currentMapId : "mirage",
+            maps
+          };
+        }
+        // 旧格式：单份战术数据（归入 mirage）
+        currentMapId = "mirage";
+        return { currentMapId: "mirage", maps: { mirage: normalizeTactics(parsed) } };
+      } finally {
+        currentMapId = prev;
+      }
+    }
+    return null;
+  }
+
+  // 补齐缺失的 T1-5 / CT1-5，并规范排序（T 在前）
+  function ensureAllPlayers(list) {
+    const have = new Set(list.map(p => p.id));
+    const out = list.slice();
+    SIDES.forEach(side => {
+      DEFAULT_PLAYERS[side].forEach(dp => {
+        if (!have.has(dp.id)) out.push({ id: dp.id, side, role: "", desc: "" });
+      });
+    });
+    const num = id => parseInt(String(id).replace(/\D/g, ""), 10) || 0;
+    out.sort((a, b) => (a.side === b.side ? num(a.id) - num(b.id) : (a.side === "T" ? -1 : 1)));
+    return out;
+  }
+
+  // 把作者写的 data/<地图>.json 转成内部 tactics 结构
+  function mapJsonToTactics(mapId, obj) {
+    if (!obj || typeof obj !== "object") return null;
+    let players;
+    if (Array.isArray(obj.players) && obj.players.length) {
+      players = ensureAllPlayers(obj.players
+        .map(p => ({
+          id: String(p.id || ""),
+          side: (p.side === "CT" || p.side === "T") ? p.side : (String(p.id || "").toUpperCase().startsWith("CT") ? "CT" : "T"),
+          role: p.role || "",
+          desc: p.desc || ""
+        }))
+        .filter(p => p.id));
+    } else {
+      players = allDefaultPlayers();
+    }
+    const rawList = Array.isArray(obj.presets) ? obj.presets : (Array.isArray(obj.moments) ? obj.moments : []);
+    const moments = rawList.map(pr => ({
+      id: uid("m"),
+      name: (pr && pr.name) ? String(pr.name) : "预设",
+      data: alignPresetData(players, mapId, (pr && pr.data) || {})
+    }));
+    return {
+      players,
+      moments,
+      activeMomentId: moments.length ? moments[0].id : null,
+      style: Object.assign({ ...GLOBAL_STYLE }, obj.style || {})
+    };
+  }
+
+  // 拉取某地图的作者默认 json；失败（404 / file:// 跨域）返回 null
+  async function fetchMapDefaults(mapId) {
+    try {
+      const res = await fetch(`${DATA_DIR}/${mapId}.json`, { cache: "no-store" });
+      if (!res.ok) return null;
+      return mapJsonToTactics(mapId, await res.json());
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ============================ 取用辅助 ============================ */
+
+  function activeMoment() {
+    if (!tactics.moments || !tactics.moments.length) return null;
+    return tactics.moments.find(m => m.id === tactics.activeMomentId) || tactics.moments[0];
+  }
+  function playerData(id) { const m = activeMoment(); return m ? m.data[id] : null; }
+
+  function setStatus(msg) {
+    document.getElementById("status-text").textContent = msg;
+    document.getElementById("map-hint").textContent = msg;
+  }
+
+  function el(tag, attrs = {}) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+
+  function getSvgPoint(e) {
+    const rect = svg.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const x = clampNum(Math.round(((clientX - rect.left) / rect.width) * 1000), 0, 1000);
+    const y = clampNum(Math.round(((clientY - rect.top) / rect.height) * 1000), 0, 1000);
+    return [x, y];
+  }
+
+  /* ============================ 静态图层 ============================ */
+
+  function buildGrid() {
+    const g = document.getElementById("layer-grid");
+    g.innerHTML = "";
+    const cols = "ABCDEFGHIJKLMNOP";
+    const stepX = 1000 / 16;
+    const stepY = 1000 / 17;
+    for (let i = 0; i <= 16; i++) {
+      g.appendChild(el("line", { x1: i * stepX, y1: 0, x2: i * stepX, y2: 1000, class: "grid-line" }));
+      if (i < 16) {
+        const t = el("text", { x: i * stepX + stepX / 2, y: 18, class: "grid-text" });
+        t.textContent = cols[i];
+        g.appendChild(t);
+      }
+    }
+    for (let j = 0; j <= 17; j++) {
+      g.appendChild(el("line", { x1: 0, y1: j * stepY, x2: 1000, y2: j * stepY, class: "grid-line" }));
+      if (j < 17) {
+        const t = el("text", { x: 18, y: j * stepY + stepY / 2, class: "grid-text" });
+        t.textContent = j + 1;
+        g.appendChild(t);
+      }
+    }
+  }
+
+  /* ============================ 地图渲染 ============================ */
+
+  function polylineD(nodes) {
+    return "M " + nodes.map(n => `${n[0]} ${n[1]}`).join(" L ");
+  }
+
+  function renderMap(animate = false) {
+    const am = activeMoment();
+    const data = am ? am.data : {};
+    const st = tactics.style;
+    const visible = tactics.players.filter(p => viewSide === "ALL" || p.side === viewSide);
+
+    const layerPaths = document.getElementById("layer-paths");
+    const layerUtils = document.getElementById("layer-utils");
+    const layerPlayers = document.getElementById("layer-players");
+    layerPaths.innerHTML = "";
+    layerUtils.innerHTML = "";
+    layerPlayers.innerHTML = "";
+
+    visible.forEach(p => {
+      const d = data[p.id];
+      if (!d) return;
+      const color = sideColor(p.side);
+      const arrow = p.side === "T" ? "url(#arrow-t)" : "url(#arrow-ct)";
+      const isDim = focusedId && focusedId !== p.id;
+      const cls = isDim ? "dimmed locked" : "";
+      const nodes = d.nodes;
+
+      const gPath = el("g", { class: cls });
+      const gUtil = el("g", { class: cls });
+      const gPlayer = el("g", { class: cls });
+
+      // —— 走位虚线（全局样式） ——
+      const visPath = el("path", { d: polylineD(nodes), stroke: color, class: "svg-path", "marker-end": arrow });
+      visPath.style.strokeWidth = st.pathWidth;
+      visPath.style.opacity = st.pathOpacity;
+      gPath.appendChild(visPath);
+
+      // —— 点击热区（仅编辑模式可加节点） ——
+      const hit = el("path", { d: polylineD(nodes), class: "path-hit" });
+      if (editMode) {
+        hit.addEventListener("mousemove", e => showInsertHint(p.id, e));
+        hit.addEventListener("mouseleave", hideInsertHint);
+        hit.addEventListener("click", e => {
+          e.stopPropagation();
+          hideInsertHint();
+          const [x, y] = getSvgPoint(e);
+          insertNodeAt(p.id, x, y);
+        });
+      } else {
+        hit.style.pointerEvents = "none";
+      }
+      gPath.appendChild(hit);
+
+      // —— 道具：起点绑定 nodes[anchor]，落点可拖动 ——
+      d.utils.forEach((u, idx) => {
+        const meta = UTIL_META[u.type] || UTIL_META.smoke;
+        const anchorIdx = clampNum(u.anchor, 0, nodes.length - 1);
+        const from = nodes[anchorIdx];
+        const to = u.to;
+        const mx = (from[0] + to[0]) / 2;
+        const my = (from[1] + to[1]) / 2 - 35;
+
+        const arc = el("path", {
+          d: `M ${from[0]} ${from[1]} Q ${mx} ${my} ${to[0]} ${to[1]}`,
+          stroke: meta.color, class: "svg-util"
+        });
+        arc.style.strokeWidth = st.utilWidth;
+        arc.style.opacity = st.utilOpacity;
+        gUtil.appendChild(arc);
+
+        // 起点标记（绑定选手，不可独立拖动）
+        gUtil.appendChild(el("circle", {
+          cx: from[0], cy: from[1], r: 3.5, fill: meta.color, "fill-opacity": 0.95, "pointer-events": "none"
+        }));
+
+        // 落点效果圈（可拖动）
+        const ringR = u.type === "smoke" ? 20 : 16;
+        const ring = el("circle", {
+          cx: to[0], cy: to[1], r: ringR, fill: meta.color, "fill-opacity": 0.3,
+          stroke: meta.color, "stroke-width": 2.2, class: "draggable"
+        });
+        ring.style.opacity = st.utilOpacity;
+        ring.addEventListener("pointerdown", e => startDrag(e, p.id, "utilTo", idx));
+        gUtil.appendChild(ring);
+      });
+
+      // —— 节点与队员图标（图层置顶；节点仅在编辑模式显示） ——
+      if (editMode) {
+        nodes.forEach((n, i) => {
+          const isEnd = i === nodes.length - 1;
+          if (isEnd) return; // 终点用队员图标表示
+          const isStart = i === 0;
+          const dot = el("circle", {
+            cx: n[0], cy: n[1], r: isStart ? 6.5 : 6,
+            fill: isStart ? color : "#fff", stroke: isStart ? "#0e1116" : color,
+            "stroke-width": 2, opacity: isStart ? 0.95 : 0.9, class: "draggable"
+          });
+          dot.addEventListener("pointerdown", e => startDrag(e, p.id, "node", i));
+          if (!isStart) {
+            dot.addEventListener("contextmenu", e => { e.preventDefault(); deleteNode(p.id, i); });
+            const tip = el("title");
+            tip.textContent = "拖动调整；右键删除该节点";
+            dot.appendChild(tip);
+          }
+          gPlayer.appendChild(dot);
+        });
+      }
+
+      // 终点队员图标
+      const endNode = nodes[nodes.length - 1];
+      const endG = el("g", { class: "draggable" });
+      endG.appendChild(el("circle", {
+        cx: endNode[0], cy: endNode[1], r: 13.5, fill: color, stroke: "#0e1116", "stroke-width": 2
+      }));
+      const txt = el("text", {
+        x: endNode[0], y: endNode[1] + 1, "text-anchor": "middle", "dominant-baseline": "central",
+        fill: "#000", "font-size": 10, "font-weight": 700, "pointer-events": "none"
+      });
+      txt.textContent = String(p.id).replace(/\D/g, "");
+      endG.appendChild(txt);
+      endG.addEventListener("pointerdown", e => startDrag(e, p.id, "node", nodes.length - 1));
+      endG.addEventListener("dblclick", () => toggleFocus(p.id));
+      gPlayer.appendChild(endG);
+
+      layerPaths.appendChild(gPath);
+      layerUtils.appendChild(gUtil);
+      layerPlayers.appendChild(gPlayer);
+    });
+
+    if (animate) replayFade([layerPaths, layerUtils, layerPlayers]);
+  }
+
+  function replayFade(groups) {
+    groups.forEach(g => {
+      g.style.animation = "none";
+      void g.getBoundingClientRect();
+      g.style.animation = "fadeMap 0.35s ease";
+    });
+  }
+
+  /* ============================ 插入/删除节点 ============================ */
+
+  function nearestOnPolyline(nodes, x, y) {
+    let best = { d2: Infinity, seg: 0, px: x, py: y };
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const [ax, ay] = nodes[i], [bx, by] = nodes[i + 1];
+      const dx = bx - ax, dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1;
+      let t = ((x - ax) * dx + (y - ay) * dy) / len2;
+      t = clampNum(t, 0, 1);
+      const px = ax + dx * t, py = ay + dy * t;
+      const d2 = (x - px) ** 2 + (y - py) ** 2;
+      if (d2 < best.d2) best = { d2, seg: i, px: Math.round(px), py: Math.round(py) };
+    }
+    return best;
+  }
+
+  function insertNodeRaw(d, segIndex, x, y) {
+    d.nodes.splice(segIndex + 1, 0, [x, y]);
+    // 保留原有锚点指向：插入点之后的节点索引整体 +1
+    d.utils.forEach(u => { if (u.anchor >= segIndex + 1) u.anchor++; });
+  }
+
+  function insertNodeAt(playerId, x, y) {
+    const d = playerData(playerId);
+    if (!d) return;
+    const near = nearestOnPolyline(d.nodes, x, y);
+    insertNodeRaw(d, near.seg, near.px, near.py);
+    focusedId = playerId;
+    renderAll();
+    setStatus(`已在 ${playerId} 路径上新增节点，可拖动微调（右键节点可删除）。`);
+  }
+
+  function addNode(playerId) {
+    const d = playerData(playerId);
+    if (!d) return;
+    const last = d.nodes.length - 1;
+    const a = d.nodes[last - 1] || d.nodes[last];
+    const b = d.nodes[last];
+    insertNodeRaw(d, last - 1, Math.round((a[0] + b[0]) / 2), Math.round((a[1] + b[1]) / 2));
+    focusedId = playerId;
+    renderAll();
+  }
+
+  function deleteNode(playerId, index) {
+    const d = playerData(playerId);
+    if (!d) return;
+    if (index <= 0 || index >= d.nodes.length - 1) return; // 起点/终点不可删
+    d.nodes.splice(index, 1);
+    const maxI = d.nodes.length - 1;
+    d.utils.forEach(u => {
+      if (u.anchor > index) u.anchor--;
+      else if (u.anchor === index) u.anchor = Math.min(index, maxI);
+      u.anchor = clampNum(u.anchor, 0, maxI);
+    });
+    renderAll();
+  }
+
+  /* ============================ 插入提示（钢笔感） ============================ */
+
+  function showInsertHint(playerId, e) {
+    const d = playerData(playerId);
+    if (!d) return;
+    const [x, y] = getSvgPoint(e);
+    const near = nearestOnPolyline(d.nodes, x, y);
+    const hint = document.getElementById("layer-hint");
+    hint.setAttribute("transform", `translate(${near.px}, ${near.py})`);
+    hint.style.display = "block";
+  }
+  function hideInsertHint() {
+    document.getElementById("layer-hint").style.display = "none";
+  }
+
+  /* ============================ 拖动 ============================ */
+
+  function startDrag(e, playerId, kind, idx) {
+    e.stopPropagation();
+    e.preventDefault();
+    if (!editMode) {
+      setStatus("浏览模式：如需调整点位，请先开启「编辑模式」。");
+      return;
+    }
+    if (focusedId && focusedId !== playerId) {
+      setStatus(`已聚焦 ${focusedId}，请先「清除聚焦」或双击该选手图标，才能拖动其他队员。`);
+      return;
+    }
+    dragState = { playerId, kind, idx };
+    const [x, y] = getSvgPoint(e);
+    setStatus(`正在拖动 ${playerId} (${x}, ${y})`);
+  }
+
+  function scheduleMapRender() {
+    if (mapRaf) return;
+    mapRaf = requestAnimationFrame(() => {
+      mapRaf = null;
+      renderMap(false);
+    });
+  }
+
+  window.addEventListener("pointermove", e => {
+    const [x, y] = getSvgPoint(e);
+    document.getElementById("coord-readout").textContent = `坐标: ${x}, ${y}`;
+    if (!dragState) return;
+    const d = playerData(dragState.playerId);
+    if (!d) return;
+    if (dragState.kind === "node") {
+      d.nodes[dragState.idx] = [x, y];
+    } else if (dragState.kind === "utilTo") {
+      d.utils[dragState.idx].to = [x, y];
+    }
+    scheduleMapRender();
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (dragState) {
+      dragState = null;
+      setStatus("已更新点位，记得点击「保存」保存到浏览器。");
+    }
+  });
+
+  /* ============================ 侧栏 ============================ */
+
+  function renderSidebar() {
+    const am = activeMoment();
+    document.getElementById("sidebar-sub").textContent = am ? `当前预设：${am.name}` : "当前预设：尚未创建";
+    const list = document.getElementById("player-list");
+    list.innerHTML = "";
+
+    if (!am) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = `
+        <div class="empty-ico">🎯</div>
+        <div class="empty-title">尚未创建预设</div>
+        <div class="empty-desc">点击上方「＋ 新增预设」开始布置。<br/>新增时队员会默认回到本方出生点，之后再拖动图标规划走位与道具。</div>`;
+      list.appendChild(empty);
+      return;
+    }
+
+    const data = am.data;
+
+    SIDES.filter(side => viewSide === "ALL" || side === viewSide).forEach(side => {
+      const sidePlayers = tactics.players.filter(p => p.side === side);
+      if (!sidePlayers.length) return;
+
+      const head = document.createElement("div");
+      head.className = "side-group-head";
+      head.innerHTML = `<i class="dot" style="background:${sideColor(side)}"></i>${side} 方
+        <span class="cnt">（${sidePlayers.length} 人）</span>`;
+      list.appendChild(head);
+
+      sidePlayers.forEach(p => {
+        const d = data[p.id];
+        if (!d) return;
+        const card = document.createElement("div");
+        card.className = `player-card ${focusedId === p.id ? "focused" : ""}`;
+        card.onclick = e => {
+          if (["INPUT", "TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName)) return;
+          toggleFocus(p.id);
+        };
+
+        const nodeChips = d.nodes.map((n, i) => {
+          if (i === 0) return `<span class="node-chip node-start" title="起点">起点</span>`;
+          if (i === d.nodes.length - 1) return `<span class="node-chip node-end" title="终点（队员图标位置）">终点</span>`;
+          return `<span class="node-chip" title="中间节点 ${i}">节点${i}<button class="node-x" title="删除该节点" onclick="deleteNode('${p.id}', ${i})">✕</button></span>`;
+        }).join("");
+
+        const utilsHtml = d.utils.map((u, idx) => {
+          const meta = UTIL_META[u.type] || UTIL_META.smoke;
+          const anchorOpts = d.nodes.map((n, i) => {
+            const nm = i === 0 ? "起点" : (i === d.nodes.length - 1 ? "终点" : "节点" + i);
+            return `<option value="${i}" ${u.anchor === i ? "selected" : ""}>${nm}</option>`;
+          }).join("");
+          return `
+            <div class="util-item-wrap">
+              <div class="util-item">
+                <span class="util-dot" style="background:${meta.color}"></span>
+                <input type="text" value="${escapeHtml(u.name)}" oninput="updateUtilName('${p.id}', ${idx}, this.value)" />
+                <button class="danger" style="padding:2px 6px;font-size:11px;" onclick="deleteUtil('${p.id}', ${idx})">✕</button>
+              </div>
+              <div class="util-style">
+                <span class="mini-label">投掷点</span>
+                <select onchange="setUtilAnchor('${p.id}', ${idx}, this.value)">${anchorOpts}</select>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="player-head">
+            <div class="player-head-left">
+              <span class="badge" style="background:${sideColor(p.side)}">${p.id.replace(/[A-Z]/g, "")}</span>
+              <span>${p.id}</span>
+            </div>
+          </div>
+          <label class="field-title">选手角色</label>
+          <input class="field-input" type="text" value="${escapeHtml(p.role)}" placeholder="等待输入…（如 突破手 / 狙击位 / 指挥）" oninput="updatePlayerField('${p.id}', 'role', this.value)" />
+          <textarea class="field-textarea" placeholder="等待输入…（记录该选手的走位思路、架枪/站位、道具配合、注意事项）" oninput="updatePlayerField('${p.id}', 'desc', this.value)">${escapeHtml(p.desc)}</textarea>
+
+          <div class="section-label">🚶 走位节点（起点 → … → 终点）</div>
+          <div class="node-row">
+            ${nodeChips}
+            <button class="node-add" onclick="addNode('${p.id}')">＋ 节点</button>
+          </div>
+
+          <div class="section-label">💥 道具（起点绑定该选手）</div>
+          <div class="util-list">${utilsHtml}</div>
+          <div class="util-add-bar">
+            <button onclick="addUtil('${p.id}', 'smoke')">+ 烟</button>
+            <button onclick="addUtil('${p.id}', 'molly')">+ 火</button>
+            <button onclick="addUtil('${p.id}', 'flash')">+ 闪</button>
+            <button onclick="addUtil('${p.id}', 'he')">+ 雷</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    });
+  }
+
+  /* ============================ 预设渲染 ============================ */
+
+  function renderMoments() {
+    const box = document.getElementById("moment-tabs");
+    if (!tactics.moments.length) {
+      box.innerHTML = `<span class="moment-empty">暂无预设，点击右侧「＋ 新增预设」开始</span>`;
+      return;
+    }
+    box.innerHTML = tactics.moments.map(m => {
+      const active = m.id === tactics.activeMomentId;
+      if (editingMoment === m.id) {
+        return `<span class="moment-chip editing">
+          <input class="moment-rename" value="${escapeHtml(m.name)}" onclick="event.stopPropagation()"
+            onblur="commitMomentName('${m.id}', this.value)"
+            onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='Escape'){editingMoment=null;renderMoments()}" />
+        </span>`;
+      }
+      const del = `<button class="moment-del" title="删除该预设" onclick="event.stopPropagation(); deleteMoment('${m.id}')">✕</button>`;
+      return `<span class="moment-chip ${active ? "active" : ""}" onclick="switchMoment('${m.id}')" title="单击切换，双击重命名">
+        <span class="moment-name" ondblclick="event.stopPropagation(); renameMoment('${m.id}')">${escapeHtml(m.name)}</span>
+        ${del}
+      </span>`;
+    }).join("");
+  }
+
+  function renderAll(animateMap = false) {
+    renderMap(animateMap);
+    renderSidebar();
+    renderMoments();
+    syncGlobalStyleUI();
+  }
+
+  /* ============================ 全局线型 ============================ */
+
+  function paintRange(inp) {
+    if (!inp) return;
+    const min = parseFloat(inp.min) || 0;
+    const max = parseFloat(inp.max) || 100;
+    const val = parseFloat(inp.value);
+    const pct = max === min ? 0 : ((val - min) / (max - min)) * 100;
+    inp.style.setProperty("--fill", pct + "%");
+  }
+
+  function setGlobalStyle(key, value) {
+    tactics.style[key] = parseFloat(value);
+    const span = document.getElementById(`gsv-${key}`);
+    if (span) span.textContent = tactics.style[key];
+    paintRange(document.getElementById(`gs-${key}`));
+    renderMap(false);
+  }
+
+  function syncGlobalStyleUI() {
+    Object.keys(tactics.style).forEach(k => {
+      const inp = document.getElementById(`gs-${k}`);
+      if (inp) { inp.value = tactics.style[k]; paintRange(inp); }
+      const span = document.getElementById(`gsv-${k}`);
+      if (span) span.textContent = tactics.style[k];
+    });
+  }
+
+  /* ============================ 预设操作 ============================ */
+
+  function switchMoment(id) {
+    if (tactics.activeMomentId === id) return;
+    const prev = activeMoment();
+    const oldEnds = prev ? collectEnds(prev.data) : {};
+    tactics.activeMomentId = id;
+    focusedId = null;
+    const next = activeMoment();
+    renderAll(true);
+    if (next) animateGhosts(oldEnds, next.data);
+    setStatus(next ? `已切换到预设「${next.name}」。` : "已切换到预设。");
+  }
+
+  function addMoment() {
+    const m = { id: uid("m"), name: "预设" + (tactics.moments.length + 1), data: buildHomeData() };
+    tactics.moments.push(m);
+    tactics.activeMomentId = m.id;
+    focusedId = null;
+    editingMoment = m.id;
+    renderAll(true);
+    const inp = document.querySelector(".moment-rename");
+    if (inp) { inp.focus(); inp.select(); }
+    setStatus("已新增预设：全员回到出生点（起终点重合、无道具），可双击名称重命名。");
+  }
+
+  function renameMoment(id) {
+    editingMoment = id;
+    renderMoments();
+    const inp = document.querySelector(".moment-rename");
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function commitMomentName(id, value) {
+    const m = tactics.moments.find(x => x.id === id);
+    if (m && value.trim()) m.name = value.trim();
+    editingMoment = null;
+    renderAll(false);
+  }
+
+  function deleteMoment(id) {
+    const m = tactics.moments.find(x => x.id === id);
+    if (!m) return;
+    if (!confirm(`确定删除预设「${m.name}」吗？`)) return;
+    tactics.moments = tactics.moments.filter(x => x.id !== id);
+    if (tactics.activeMomentId === id) {
+      tactics.activeMomentId = tactics.moments.length ? tactics.moments[0].id : null;
+    }
+    focusedId = null;
+    renderAll(true);
+    setStatus(tactics.moments.length ? `已删除预设「${m.name}」。` : "已删除全部预设，当前为空白战术板。");
+  }
+
+  function collectEnds(data) {
+    const out = {};
+    Object.keys(data).forEach(id => {
+      const nodes = data[id].nodes;
+      out[id] = nodes[nodes.length - 1].slice();
+    });
+    return out;
+  }
+
+  function animateGhosts(oldEnds, newData) {
+    const layer = document.getElementById("layer-anim");
+    Object.keys(newData).forEach(id => {
+      const from = oldEnds[id];
+      const nodes = newData[id].nodes;
+      const to = nodes[nodes.length - 1];
+      if (!from || !to) return;
+      if (Math.hypot(from[0] - to[0], from[1] - to[1]) < 6) return;
+      const p = playerById(id);
+      if (p && viewSide !== "ALL" && p.side !== viewSide) return;
+      const color = p ? sideColor(p.side) : "#fff";
+      const dot = el("circle", { r: 9, fill: "none", stroke: color, "stroke-width": 3 });
+      layer.appendChild(dot);
+      const t0 = performance.now(), dur = 550;
+      function step(now) {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        dot.setAttribute("cx", from[0] + (to[0] - from[0]) * e);
+        dot.setAttribute("cy", from[1] + (to[1] - from[1]) * e);
+        dot.setAttribute("opacity", String(0.9 * (1 - t)));
+        if (t < 1) requestAnimationFrame(step); else dot.remove();
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ============================ 编辑操作 ============================ */
+
+  function updatePlayerField(id, field, value) {
+    const p = tactics.players.find(item => item.id === id);
+    if (p) p[field] = value;
+  }
+
+  function updateUtilName(id, idx, value) {
+    const d = playerData(id);
+    if (d && d.utils[idx]) d.utils[idx].name = value;
+  }
+
+  function setUtilAnchor(id, idx, value) {
+    const d = playerData(id);
+    if (!d || !d.utils[idx]) return;
+    d.utils[idx].anchor = clampNum(parseInt(value, 10) || 0, 0, d.nodes.length - 1);
+    renderMap(false);
+  }
+
+  function addUtil(id, type) {
+    const d = playerData(id);
+    if (!d) return;
+    const meta = UTIL_META[type];
+    const last = d.nodes.length - 1;
+    const end = d.nodes[last];
+    d.utils.push({
+      type,
+      name: meta.defaultName,
+      anchor: last,
+      to: [clampNum(end[0] - 80, 40, 960), clampNum(end[1] - 40, 40, 960)]
+    });
+    focusedId = id;
+    renderAll(false);
+    setStatus(`已为 ${id} 添加${meta.defaultName}：起点绑定该选手，拖动落点圆圈调整落点。`);
+  }
+
+  function deleteUtil(id, idx) {
+    const d = playerData(id);
+    if (!d) return;
+    d.utils.splice(idx, 1);
+    renderAll(false);
+  }
+
+  function toggleFocus(id) {
+    focusedId = focusedId === id ? null : id;
+    renderMap(false);
+    renderSidebar();
+  }
+
+  function resetFocus() {
+    focusedId = null;
+    renderMap(false);
+    renderSidebar();
+  }
+
+  function setViewSide(side) {
+    viewSide = side;
+    focusedId = null;
+    document.getElementById("view-all").className = side === "ALL" ? "active-toggle" : "";
+    document.getElementById("view-t").className = side === "T" ? "active-t" : "";
+    document.getElementById("view-ct").className = side === "CT" ? "active-ct" : "";
+    renderAll(true);
+    setStatus(side === "ALL" ? "已显示 T + CT 双方全部队员。" : `已只显示 ${side} 方。`);
+  }
+
+  function applyGrid() {
+    document.getElementById("layer-grid").style.display = showGrid ? "block" : "none";
+    document.getElementById("btn-grid").className = showGrid ? "active-toggle" : "";
+  }
+
+  function toggleGrid() {
+    showGrid = !showGrid;
+    applyGrid();
+  }
+
+  function applyFlow() {
+    const active = flowLines && !editMode;   // 编辑模式下暂停流动
+    document.getElementById("overlay").classList.toggle("flow", active);
+    document.getElementById("btn-flow").className = flowLines ? "active-toggle" : "";
+  }
+
+  function toggleFlow() {
+    flowLines = !flowLines;
+    applyFlow();
+  }
+
+  function applyEdit() {
+    document.getElementById("btn-edit").className = editMode ? "active-toggle" : "";
+    document.getElementById("overlay").classList.toggle("viewing", !editMode);
+    hideInsertHint();
+    applyFlow();
+    renderMap(false);   // 节点显隐随编辑模式变化
+  }
+
+  function toggleEdit() {
+    editMode = !editMode;
+    applyEdit();
+    setStatus(editMode
+      ? "编辑模式：显示所有节点，可拖动 / 加删节点。"
+      : "浏览模式：已隐藏节点并锁定拖动，虚线恢复流动。");
+  }
+
+  /* ============================ 地图切换 ============================ */
+
+  function renderMapList() {
+    const box = document.getElementById("map-list");
+    box.innerHTML = "";
+    MAPS.forEach((m, i) => {
+      const item = document.createElement("div");
+      item.className = "map-item" + (m.id === currentMapId ? " active" : "");
+      item.innerHTML = `<span class="m-idx">${i + 1}</span>
+        <span class="m-name">${escapeHtml(m.name)}</span>
+        <span class="m-badge">${mapImages[m.id] ? "已载入" : ""}</span>`;
+      item.onclick = () => switchMap(m.id);
+      box.appendChild(item);
+    });
+  }
+
+  function applyMapImage() {
+    const img = document.getElementById("map-img");
+    const ph = document.getElementById("map-placeholder");
+    const src = mapImages[currentMapId];
+    const m = MAPS.find(x => x.id === currentMapId);
+    if (src) {
+      img.style.display = "block";
+      img.src = src;
+      ph.style.display = "none";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      ph.style.display = "flex";
+      document.getElementById("placeholder-name").textContent = m ? m.name : currentMapId;
+    }
+  }
+
+  function switchMap(mapId) {
+    if (currentMapId === mapId) return;
+    mapState[currentMapId] = tactics;                              // 先保存当前地图
+    currentMapId = mapId;
+    tactics = mapState[mapId] || remoteDefaults[mapId] || buildDefaultTactics(mapId);   // 载入目标地图：本机编辑 > 作者默认 > 空白
+    mapState[mapId] = tactics;
+    focusedId = null;
+    applyMapImage();
+    renderMapList();
+    renderAll(false);
+    const m = MAPS.find(x => x.id === mapId);
+    setStatus(`已切换到地图「${m ? m.name : mapId}」${mapImages[mapId] ? "。" : "（尚未上传底图，可点击左侧「上传该地图底图」）。"}`);
+  }
+
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const m = MAPS.find(x => x.id === currentMapId);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      mapImages[currentMapId] = ev.target.result;
+      applyMapImage();
+      renderMapList();
+      setStatus(`已为地图「${m ? m.name : currentMapId}」加载底图：${file.name}`);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  /* ============================ 文件 / 存储 ============================ */
+
+  function saveToLocal() {
+    mapState[currentMapId] = tactics;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ currentMapId, maps: mapState }));
+    localStorage.removeItem(LEGACY_V2_KEY);
+    localStorage.removeItem(LEGACY_V1_KEY);
+    setStatus("已保存到当前浏览器本地存储（刷新页面不会丢失）。");
+  }
+
+  function downloadFile(filename, text) {
+    const blob = new Blob([text], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // 导出「当前所选」的单个预设（不是整张地图的全部预设）
+  function exportJSON() {
+    const am = activeMoment();
+    if (!am) { alert("当前没有任何预设可导出，请先点击「＋ 新增预设」。"); return; }
+    const payload = {
+      kind: KIND_PRESET,
+      version: 3,
+      map: currentMapId,
+      name: am.name,
+      data: am.data
+    };
+    const safe = String(am.name).replace(/[\\/:*?"<>|\s]+/g, "_").replace(/^_+|_+$/g, "") || "preset";
+    const fn = `preset_${currentMapId}_${safe}.json`;
+    downloadFile(fn, JSON.stringify(payload, null, 2));
+    setStatus(`已导出当前预设「${am.name}」：${fn}`);
+  }
+
+  // 把任意来源解析为 [{ name, data }]；无法识别则返回 null
+  function extractIncomingPresets(parsed) {
+    if (!parsed || typeof parsed !== "object") return null;
+    if (parsed.kind === KIND_PRESET && parsed.data) {
+      return [{ name: parsed.name || "导入预设", data: parsed.data }];
+    }
+    if (parsed.maps && typeof parsed.maps === "object") {           // 整板文件 { currentMapId, maps }
+      const src = parsed.maps[currentMapId] || parsed.maps[Object.keys(parsed.maps)[0]];
+      if (!src) return null;
+      return normalizeTactics(src).moments.map(m => ({ name: m.name, data: m.data }));
+    }
+    if (Array.isArray(parsed.players) || (parsed.T && parsed.CT)) {  // 单图文件 v3 / v2 / v1
+      return normalizeTactics(parsed).moments.map(m => ({ name: m.name, data: m.data }));
+    }
+    return null;
+  }
+
+  // 生成不与现有预设重名的新名称
+  function uniquePresetName(base) {
+    const b = (base == null ? "" : String(base)).trim() || "导入预设";
+    const names = new Set(tactics.moments.map(m => m.name));
+    if (!names.has(b)) return b;
+    let i = 2;
+    while (names.has(`${b} (${i})`)) i++;
+    return `${b} (${i})`;
+  }
+
+  // 把外部预设数据对齐到指定选手 + 地图：缺失的补到出生点，多余字段归一化
+  function alignPresetData(players, mapId, raw) {
+    const homes = buildHomeData(players, mapId);
+    const data = {};
+    players.forEach(p => {
+      const d = raw && raw[p.id];
+      if (d && Array.isArray(d.nodes) && d.nodes.length >= 2) {
+        const nodes = d.nodes.map(n => [clampNum(Math.round(n[0]), 0, 1000), clampNum(Math.round(n[1]), 0, 1000)]);
+        data[p.id] = {
+          nodes,
+          utils: (d.utils || []).map(u => ({
+            type: UTIL_META[u.type] ? u.type : "smoke",
+            name: u.name || (UTIL_META[u.type] || UTIL_META.smoke).defaultName,
+            anchor: clampNum(parseInt(u.anchor, 10) || 0, 0, nodes.length - 1),
+            to: clone(u.to || nodes[nodes.length - 1])
+          }))
+        };
+      } else {
+        data[p.id] = clone(homes[p.id]);   // 该选手在来源里没有数据 → 补到出生点
+      }
+    });
+    return data;
+  }
+  function buildPresetData(raw) { return alignPresetData(tactics.players, currentMapId, raw); }
+
+  // 导入：把文件里的预设「追加」到当前地图，保留已有预设
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      let parsed;
+      try {
+        parsed = JSON.parse(ev.target.result);
+      } catch (err) {
+        alert("解析 JSON 失败");
+        e.target.value = "";
+        return;
+      }
+      const incoming = extractIncomingPresets(parsed);
+      if (!incoming || !incoming.length) {
+        alert("JSON 格式不符合战术数据结构");
+        e.target.value = "";
+        return;
+      }
+      let lastId = null;
+      incoming.forEach(inc => {
+        const m = { id: uid("m"), name: uniquePresetName(inc.name), data: buildPresetData(inc.data) };
+        tactics.moments.push(m);
+        lastId = m.id;
+      });
+      tactics.activeMomentId = lastId;
+      mapState[currentMapId] = tactics;
+      focusedId = null;
+      editingMoment = null;
+      renderAll(true);
+      setStatus(`已追加 ${incoming.length} 个预设到当前地图（现共 ${tactics.moments.length} 个）。`);
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  function resetDefaults() {
+    const def = remoteDefaults[currentMapId];
+    const label = def ? "作者默认" : "空白";
+    if (!confirm(`确定要恢复当前地图为「${label}」战术板吗？本机未保存的修改将丢失。`)) return;
+    tactics = def ? clone(def) : buildDefaultTactics(currentMapId);
+    mapState[currentMapId] = tactics;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ currentMapId, maps: mapState }));
+    focusedId = null;
+    renderAll(true);
+    setStatus(def ? "已恢复为作者默认战术。" : "已清空当前地图为空白战术板，可点击「＋ 新增预设」重新布置。");
+  }
+
+  /* ============================ 演练动画 ============================ */
+
+  function pointAlong(nodes, t) {
+    if (nodes.length === 1) return nodes[0].slice();
+    const segs = [];
+    let total = 0;
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const L = Math.hypot(nodes[i + 1][0] - nodes[i][0], nodes[i + 1][1] - nodes[i][1]);
+      segs.push(L);
+      total += L;
+    }
+    if (total === 0) return nodes[0].slice();
+    let dist = t * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (dist <= segs[i] || i === segs.length - 1) {
+        const r = segs[i] ? dist / segs[i] : 0;
+        return [
+          nodes[i][0] + (nodes[i + 1][0] - nodes[i][0]) * r,
+          nodes[i][1] + (nodes[i + 1][1] - nodes[i][1]) * r
+        ];
+      }
+      dist -= segs[i];
+    }
+    return nodes[nodes.length - 1].slice();
+  }
+
+  function playAnimation() {
+    if (animRaf) cancelAnimationFrame(animRaf);
+    const layer = document.getElementById("layer-anim");
+    layer.innerHTML = "";
+    const am = activeMoment();
+    if (!am) { setStatus("当前没有任何预设，请先点击「＋ 新增预设」再演练。"); return; }
+    const data = am.data;
+    const duration = 2200;
+    const startTime = performance.now();
+
+    const movers = tactics.players
+      .filter(p => viewSide === "ALL" || p.side === viewSide)
+      .filter(p => !focusedId || focusedId === p.id)
+      .map(p => {
+        const d = data[p.id];
+        if (!d) return null;
+        const color = sideColor(p.side);
+        const dot = el("circle", { cx: d.nodes[0][0], cy: d.nodes[0][1], r: 10, fill: "#fff", stroke: color, "stroke-width": 3 });
+        layer.appendChild(dot);
+        return { nodes: d.nodes, dot };
+      })
+      .filter(Boolean);
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const e = 1 - Math.pow(1 - t, 3);
+      movers.forEach(({ nodes, dot }) => {
+        const pt = pointAlong(nodes, e);
+        dot.setAttribute("cx", pt[0]);
+        dot.setAttribute("cy", pt[1]);
+      });
+      if (t < 1) {
+        animRaf = requestAnimationFrame(frame);
+      } else {
+        animRaf = null;
+        setTimeout(() => { layer.innerHTML = ""; }, 400);
+      }
+    }
+    animRaf = requestAnimationFrame(frame);
+  }
+
+  /* ============================ 初始化 ============================ */
+  // 地图上的道具图例：颜色与 UTIL_META 一致
+  function buildMapLegend() {
+    const box = document.getElementById("map-legend");
+    if (!box) return;
+    box.innerHTML = Object.values(UTIL_META).map(m =>
+      `<span class="lg-item"><i class="lg-dot" style="background:${m.color}"></i>${m.defaultName}</span>`
+    ).join("");
+  }
+
+  // 启动：先拉作者默认（data/*.json），再决定用本机存档还是默认
+  async function boot() {
+    setStatus("正在载入战术数据…");
+    const local = readLocalState();
+    const results = await Promise.all(MAPS.map(m => fetchMapDefaults(m.id)));
+    MAPS.forEach((m, i) => { if (results[i]) remoteDefaults[m.id] = results[i]; });
+
+    if (local) {
+      // 本机有存档 → 优先展示用户自己的版本
+      Object.keys(local.maps).forEach(id => { mapState[id] = local.maps[id]; });
+      currentMapId = MAPS.some(m => m.id === local.currentMapId) ? local.currentMapId : "mirage";
+    } else {
+      // 无缓存浏览器 → 完全展示作者提交的默认 json
+      MAPS.forEach(m => { if (remoteDefaults[m.id]) mapState[m.id] = remoteDefaults[m.id]; });
+    }
+    tactics = mapState[currentMapId] || remoteDefaults[currentMapId] || buildDefaultTactics(currentMapId);
+    mapState[currentMapId] = tactics;
+
+    buildGrid();
+    buildMapLegend();
+    applyGrid();
+    applyEdit();
+    renderMapList();
+    applyMapImage();
+    renderAll(false);
+
+    if (local) {
+      setStatus("已载入本机存档。点击「恢复默认」可回到作者提交的默认战术。");
+    } else {
+      setStatus(Object.keys(remoteDefaults).length
+        ? "已载入作者默认战术。你可以自由编辑、保存与导出，改动只保存在本机浏览器。"
+        : "未找到 data/*.json 默认战术。若你用 file:// 直接打开，浏览器会禁止读取本地 json，请通过本地服务器或 GitHub Pages 访问。");
+    }
+  }
+
+  boot();
+</script>
+</body>
+</html>
